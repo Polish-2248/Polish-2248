@@ -444,6 +444,22 @@ body.th-gb { --num: "Press Start 2P", monospace; background: var(--gb-body); }
 .gtip small { display: block; font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 800; color: var(--muted); margin-bottom: 3px; }
 .gtip.fade { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .gload .gt, .gbar i { animation: none; } .gload .tm { opacity: 0; } .gload .gt { opacity: 1; } }
+
+/* Odznaki */
+.badges { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.bdg { background: var(--panel); border-radius: 14px; padding: 10px 8px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.bdg .bi { width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; font-size: 1.65rem; line-height: 1; background: var(--bc, #8a8fa3); box-shadow: 0 3px 9px rgba(0, 0, 0, 0.22), inset 0 0 0 3px rgba(255, 255, 255, 0.35); }
+.bdg b { display: block; font-size: 0.82rem; font-weight: 800; }
+.bdg small { display: block; margin-top: 2px; font-size: 0.68rem; color: var(--muted); line-height: 1.3; }
+.bdg.locked { opacity: 0.45; }
+.bdg.locked .bi { filter: grayscale(1); box-shadow: none; }
+.bdg.all { grid-column: 1 / -1; flex-direction: row; justify-content: center; gap: 12px; text-align: left; }
+.bdg.all.earned { box-shadow: inset 0 0 0 2px #f2b705; }
+.chbadge { font-size: 1rem; margin-left: 6px; }
+.rbd { font-size: 0.82rem; letter-spacing: -1px; white-space: nowrap; flex: none; }
+.scores li[data-p] { cursor: pointer; }
+.scores li[data-p]:focus-visible { outline: 3px solid var(--acc1); outline-offset: 2px; }
+.pname { font: 800 1.15rem var(--txt); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 </style>
 
 </head><body>
@@ -549,6 +565,8 @@ body.th-gb { --num: "Press Start 2P", monospace; background: var(--gb-body); }
         <div class="row" id="photorow" hidden><span>Użyj zdjęcia z konta Google</span><button class="switch off" id="photoswitch" type="button" aria-label="Użyj zdjęcia z konta Google"><i></i></button></div>
         <div class="sh">Twoje rekordy</div>
         <div class="chips two" id="statsline"></div>
+        <div class="sh">Odznaki</div>
+        <div class="badges" id="mybadges"></div>
         <div class="sh">Ranking</div>
         <div class="row" id="rankrow" hidden><span>Pokaż mnie w rankingu graczy</span><button class="switch" id="rankswitch" type="button" aria-label="Pokaż mnie w rankingu"><i></i></button></div>
       </section>
@@ -566,6 +584,20 @@ body.th-gb { --num: "Press Start 2P", monospace; background: var(--gb-body); }
         <div class="chips" id="nowline"></div>
         <div class="sh">Narzędzia</div>
         <ul class="tl" id="toolsprog"></ul>
+      </section>
+
+      <section class="pane" data-pane="player" hidden>
+        <div class="phero">
+          <div class="pav" id="plav">🙂</div>
+          <div class="pinfo">
+            <div class="pname" id="plname">Gracz</div>
+            <div class="ptitle">Ranga: <b id="plrank"></b></div>
+          </div>
+        </div>
+        <div class="sh">Rekordy</div>
+        <div class="chips two" id="plstats"></div>
+        <div class="sh">Odznaki <span id="plbcount"></span></div>
+        <div class="badges" id="plbadges"></div>
       </section>
 
       <section class="pane" data-pane="rank" hidden>
@@ -768,6 +800,28 @@ body.th-gb { --num: "Press Start 2P", monospace; background: var(--gb-body); }
       for (var c = 0; c < 5; c++) { var v = row[c]; if (typeof v !== 'number' || v < 2 || (v & (v - 1)) !== 0 || v > 4294967296) return null; }
     }
     return { id: o.id, vals: o.vals.map(function (row) { return row.slice(); }), score: nonNeg(o.score), moves: nonNeg(o.moves), merges: nonNeg(o.merges), longest: nonNeg(o.longest), maxTile: nonNeg(o.maxTile), v: 3 };
+  }
+
+  /* Odznaki: jedna za każdą w pełni ukończoną serię wyzwań oraz jedna za ukończenie wszystkich wyzwań. */
+  var BADGES = [
+    { id: 's1', ico: '🥉', col: '#cd7f32', name: 'Rozgrzany', desc: 'Seria 1: Rozgrzewka ukończona' },
+    { id: 's2', ico: '🥈', col: '#aab4c3', name: 'Pod presją', desc: 'Seria 2: Pod presją ukończona' },
+    { id: 's3', ico: '🥇', col: '#f2b705', name: 'Gigant', desc: 'Seria 3: Giganci ukończona' },
+    { id: 's4', ico: '💎', col: '#2fb7dd', name: 'Mistrz kafelków', desc: 'Seria 4: Mistrzostwo ukończona' },
+    { id: 'all', ico: '👑', col: '#a855f7', name: 'Mistrz wyzwań', desc: 'Wszystkie wyzwania ukończone' }
+  ];
+  function badgeDef(id) { for (var i = 0; i < BADGES.length; i++) if (BADGES[i].id === id) return BADGES[i]; return null; }
+  /* zostawia tylko znane odznaki (dane innych graczy pochodzą z chmury, więc nie ufamy im bez sprawdzenia) */
+  function cleanBadges(a) {
+    var out = [];
+    if (Array.isArray(a)) BADGES.forEach(function (b) { if (a.indexOf(b.id) >= 0) out.push(b.id); });
+    return out;
+  }
+  function badgeHTML(b, earned) {
+    return '<div class="bdg' + (b.id === 'all' ? ' all' : '') + (earned ? ' earned' : ' locked') + '"><span class="bi" style="--bc:' + b.col + '">' + b.ico + '</span><div><b>' + b.name + '</b><small>' + (earned ? b.desc : '🔒 ' + b.desc) + '</small></div></div>';
+  }
+  function renderBadgesInto(el, ids) {
+    el.innerHTML = BADGES.map(function (b) { return badgeHTML(b, ids.indexOf(b.id) >= 0); }).join('');
   }
   var ICONS = {
     tile: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/></svg>',
@@ -1523,6 +1577,13 @@ body.th-gb { --num: "Press Start 2P", monospace; background: var(--gb-body); }
   function chSeriesOf(id) { return CH_SERIES.filter(function (sr) { return sr.list.some(function (c) { return c.id === id; }); })[0] || null; }
   function chDoneIn(sr) { return sr.list.filter(function (c) { return S.ch.done[c.id]; }).length; }
   function chDoneCount() { return CH_SERIES.reduce(function (a, sr) { return a + chDoneIn(sr); }, 0); }
+  /* odznaki wynikają wprost z zapisanych ukończeń, więc działają też wstecz dla wyzwań ukończonych wcześniej */
+  function chBadgeIds() {
+    var out = [];
+    CH_SERIES.forEach(function (sr) { if (chDoneIn(sr) === sr.list.length) out.push(sr.id); });
+    if (chDoneCount() === CH_TOTAL) out.push('all');
+    return out;
+  }
   function chUnlocked(i) { return i === 0 || chDoneIn(CH_SERIES[i - 1]) >= CH_NEED; }
   function chText(c) {
     switch (c.type) {
@@ -1624,7 +1685,7 @@ body.th-gb { --num: "Press Start 2P", monospace; background: var(--gb-body); }
   }
   function chFinishRun(res) {
     if (!ch) return;
-    var c = ch.c, id = c.id, text, bonusAmt = 0;
+    var c = ch.c, id = c.id, text, bonusAmt = 0, badgesBefore = chBadgeIds();
     ch.ended = true; busy = false; over = true; /* plansza zablokowana pod nakładką; następny start wyczyści te znaczniki */
     if (res.ok) {
       var first = !S.ch.done[id];
@@ -1637,7 +1698,8 @@ body.th-gb { --num: "Press Start 2P", monospace; background: var(--gb-body); }
       if (!S.ch.best[id] || moves < S.ch.best[id]) S.ch.best[id] = Math.max(1, moves);
       S.chRun = null;
       save(); setCoins();
-      text = first ? 'Nagroda: +' + c.r + ' monet' + (bonusAmt ? '. Cała seria ukończona: bonus +' + bonusAmt + ' monet!' : '.') : 'To wyzwanie było już ukończone, więc nagroda nie jest przyznawana ponownie.';
+      var gained = chBadgeIds().filter(function (b) { return badgesBefore.indexOf(b) < 0; }).map(function (b) { var d = badgeDef(b); return d.ico + ' ' + d.name; });
+      text = first ? 'Nagroda: +' + c.r + ' monet' + (bonusAmt ? '. Cała seria ukończona: bonus +' + bonusAmt + ' monet!' : '.') + (gained.length ? ' Nowa odznaka: ' + gained.join(', ') + '!' : '') : 'To wyzwanie było już ukończone, więc nagroda nie jest przyznawana ponownie.';
       var nx = chNextAfter(id);
       chShowOver(true, 'Wyzwanie ukończone!', text, nx ? 'Następne wyzwanie' : 'Do wyzwań', nx ? function () { chStart(nx.id); } : function () { chLeave(); openSheet('challenges'); });
       play('record');
@@ -1657,9 +1719,9 @@ body.th-gb { --num: "Press Start 2P", monospace; background: var(--gb-body); }
     var html = '';
     CH_SERIES.forEach(function (sr, i) {
       var open = chUnlocked(i), dn = chDoneIn(sr), full = dn === sr.list.length;
-      html += '<div class="chser' + (open ? '' : ' locked') + '"><div class="chtop"><b>Seria ' + (i + 1) + ': ' + sr.name + '</b><span class="chcount' + (full ? ' full' : '') + '">' + (full ? '✓ ' : '') + dn + ' / ' + sr.list.length + '</span></div><p class="chdesc">' + sr.desc + '</p>';
+      html += '<div class="chser' + (open ? '' : ' locked') + '"><div class="chtop"><b>Seria ' + (i + 1) + ': ' + sr.name + '</b><span><span class="chcount' + (full ? ' full' : '') + '">' + (full ? '✓ ' : '') + dn + ' / ' + sr.list.length + '</span>' + (full ? '<span class="chbadge" title="Odznaka: ' + badgeDef(sr.id).name + '">' + badgeDef(sr.id).ico + '</span>' : '') + '</span></div><p class="chdesc">' + sr.desc + '</p>';
       if (!open) html += '<p class="chlock">🔒 Ukończ co najmniej ' + CH_NEED + ' wyzwania z serii ' + i + ' (' + CH_SERIES[i - 1].name + '), aby odblokować.</p>';
-      html += '<p class="chbonus">Bonus za całą serię: <b>+' + sr.bonus + '</b> monet' + (S.ch.bonus[sr.id] ? ' · <b>odebrany ✓</b>' : '') + '</p>';
+      html += '<p class="chbonus">Za całą serię: <b>+' + sr.bonus + '</b> monet i odznaka ' + badgeDef(sr.id).ico + ' <b>' + badgeDef(sr.id).name + '</b>' + (S.ch.bonus[sr.id] ? ' · <b>odebrane ✓</b>' : '') + '</p>';
       sr.list.forEach(function (c) {
         var done = !!S.ch.done[c.id], running = !!(S.chRun && S.chRun.id === c.id), info = [];
         info.push(c.moves ? 'Maksymalnie ' + c.moves + ' ruchów' : 'Bez limitu ruchów');
@@ -1673,6 +1735,7 @@ body.th-gb { --num: "Press Start 2P", monospace; background: var(--gb-body); }
       });
       html += '</div>';
     });
+    html += '<p class="chbonus">Za ukończenie wszystkich ' + CH_TOTAL + ' wyzwań: odznaka ' + badgeDef('all').ico + ' <b>' + badgeDef('all').name + '</b>' + (chDoneCount() === CH_TOTAL ? ' · <b>zdobyta ✓</b>' : '') + '</p>';
     chlistEl.innerHTML = html;
   }
   chlistEl.addEventListener('click', function (e) {
@@ -2209,7 +2272,7 @@ body.th-gb { --num: "Press Start 2P", monospace; background: var(--gb-body); }
 
   /* ---------- menu (arkusz od dołu) ---------- */
   var sheetEl = $('sheet'), backBtn = $('backsheet'), curTab = 'home';
-  var TITLES = { home: 'Menu', challenges: 'Wyzwania', profile: 'Mój profil', goals: 'Cele', rank: 'Ranking', themes: 'Motywy', settings: 'Ustawienia', help: 'Jak grać' };
+  var TITLES = { home: 'Menu', player: 'Profil gracza', challenges: 'Wyzwania', profile: 'Mój profil', goals: 'Cele', rank: 'Ranking', themes: 'Motywy', settings: 'Ustawienia', help: 'Jak grać' };
   function renderHome() {
     setAv($('mav'), $('mav'));
     $('mname').textContent = S.nick || 'Gracz';
@@ -2219,16 +2282,30 @@ body.th-gb { --num: "Press Start 2P", monospace; background: var(--gb-body); }
     $('msthemes').textContent = 'Wygląd gry · ' + S.coins + ' monet';
     $('mssettings').textContent = 'Dźwięk, konto, instalacja';
   }
-  function showTab(t) {
+  function showTab(t, keepRank) {
     curTab = t;
     $('sheettitle').textContent = TITLES[t] || 'Menu';
     backBtn.hidden = t === 'home';
     if (t === 'home') renderHome();
     if (t === 'challenges') renderChallenges();
     if (t === 'profile') renderProfile();
-    if (t === 'rank' && !$('rankglobal').hidden && window.__cloudRank) window.__cloudRank();
+    if (t === 'rank' && !keepRank && !$('rankglobal').hidden && window.__cloudRank) window.__cloudRank();
     Array.prototype.forEach.call(sheetEl.querySelectorAll('[data-pane]'), function (p) { p.hidden = p.getAttribute('data-pane') !== t; });
     sheetEl.querySelector('.sheetbody').scrollTop = 0;
+  }
+  /* Profil innego gracza (po kliknięciu w jego wiersz w rankingu). Dane pochodzą z chmury, więc wszystko przechodzi przez textContent i walidację. */
+  function showPlayer(x) {
+    x = x || {};
+    var best = Math.max(0, Number(x.best) || 0), bt = Math.max(0, Number(x.bt) || 0), ids = cleanBadges(x.bd);
+    var av = $('plav'); av.textContent = String(x.av || '🙂').slice(0, 4); av.style.background = /^#[0-9a-fA-F]{6}$/.test(x.ac || '') ? x.ac : '';
+    $('plname').textContent = String(x.name || 'Gracz').slice(0, 20);
+    var rk = RANKS[0][1]; RANKS.forEach(function (r) { if (best >= r[0]) rk = r[1]; });
+    $('plrank').textContent = rk;
+    $('plstats').innerHTML = chipH(fmtS(best), 'Najwyższy wynik') + (bt ? chipH(fmtT(bt), 'Najlepszy kafelek') : '');
+    $('plbcount').textContent = '(' + ids.length + ' z ' + BADGES.length + ')';
+    renderBadgesInto($('plbadges'), ids);
+    sheetEl.hidden = false; clearHint();
+    showTab('player');
   }
   function openSheet(t) { clearHint(); showTab(t || 'home'); sheetEl.hidden = false; }
   function closeSheet() { sheetEl.hidden = true; scheduleHint(); }
@@ -2237,7 +2314,7 @@ body.th-gb { --num: "Press Start 2P", monospace; background: var(--gb-body); }
   $('coinbtn').addEventListener('click', function () { openSheet('themes'); });
   $('avbtn').addEventListener('click', function () { openSheet('profile'); });
   $('closesheet').addEventListener('click', closeSheet);
-  backBtn.addEventListener('click', function () { showTab('home'); });
+  backBtn.addEventListener('click', function () { if (curTab === 'player') showTab('rank', true); else showTab('home'); });
   sheetEl.addEventListener('click', function (e) {
     if (e.target === sheetEl) { closeSheet(); return; }
     var g = e.target.closest ? e.target.closest('[data-go]') : null;
@@ -2277,6 +2354,7 @@ body.th-gb { --num: "Press Start 2P", monospace; background: var(--gb-body); }
     $('photorow').hidden = !gPhoto;
     photoSw.classList.toggle('off', !S.avPhoto);
     photoSw.setAttribute('aria-pressed', String(!!S.avPhoto));
+    renderBadgesInto($('mybadges'), chBadgeIds());
   }
   avGrid.addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('button') : null; if (!b) return;
@@ -2391,6 +2469,9 @@ body.th-gb { --num: "Press Start 2P", monospace; background: var(--gb-body); }
   window.__game = {
     state: function () { return S; },
     setUid: function (uid) { storeKey = uid ? 'g2248:' + uid : null; },
+    badgeIds: function () { return chBadgeIds(); },
+    badgeIcons: function (ids) { return cleanBadges(ids).map(function (b) { return badgeDef(b).ico; }).join(''); },
+    showPlayer: showPlayer,
     setGoogle: function (photo) { gPhoto = photo || null; renderProfile(); },
     merge: function (c) {
       if (!c) return;
@@ -2453,7 +2534,7 @@ try {
   const tmo = (p, ms) => Promise.race([p, new Promise((_, r) => setTimeout(() => r(new Error("timeout")), ms))]);
   const $ = (id) => document.getElementById(id);
   const acct = $("acct"), msg = $("cloudmsg"), btn = $("cloudbtn"), nm = $("acname"), rankG = $("rankglobal");
-  let user = null, timer = 0, busy = false, lastRank = "";
+  let user = null, timer = 0, busy = false, lastRank = "", legacyRank = false;
   acct.hidden = false; btn.hidden = false;
   const shownName = () => ((window.__game.state().nick || (user.displayName || "Gracz").split(" ")[0]) + "").slice(0, 20);
   const err = (e) => e.message === "timeout" ? "Brak odpowiedzi z Firestore. Sprawdź bazę, reguły i blokery reklam." : "Błąd: " + (e.code || e.message);
@@ -2462,11 +2543,19 @@ try {
     try {
       const S = window.__game.state();
       await tmo(F.setDoc(F.doc(db, "users", user.uid), { json: JSON.stringify(S), ts: S.ts || Date.now() }), 12000);
-      const key = S.inRank === false ? "off" : shownName() + "|" + S.best + "|" + (S.avatar || "") + (S.avColor || "");
+      const bd = window.__game.badgeIds();
+      const key = S.inRank === false ? "off" : shownName() + "|" + S.best + "|" + (S.avatar || "") + (S.avColor || "") + "|" + (S.bestTile || 0) + "|" + bd.join(",");
       if (key !== lastRank) {
         const lr = F.doc(db, "leaderboard", user.uid);
         if (S.inRank === false) await tmo(F.deleteDoc(lr), 12000);
-        else if (S.best > 0) await tmo(F.setDoc(lr, { name: shownName(), best: S.best, av: S.avatar || "", ac: S.avColor || "", ts: Date.now() }), 12000);
+        else if (S.best > 0) {
+          const base = { name: shownName(), best: S.best, av: S.avatar || "", ac: S.avColor || "", ts: Date.now() };
+          try { await tmo(F.setDoc(lr, legacyRank ? base : { ...base, bt: S.bestTile || 0, bd }), 12000); }
+          catch (e) {
+            /* jeśli reguły bazy nie dopuszczają nowych pól (bt, bd), zapisujemy starsze pola, żeby ranking dalej działał */
+            if (e && e.code === "permission-denied" && !legacyRank) { legacyRank = true; await tmo(F.setDoc(lr, base), 12000); } else throw e;
+          }
+        }
         lastRank = key;
       }
       msg.textContent = "Zsynchronizowano ✓";
@@ -2487,7 +2576,15 @@ try {
         if (d.id === user.uid) l.className = "me";
         b.textContent = String(x.name || "Gracz").slice(0, 20); st.textContent = Number(x.best).toLocaleString("pl-PL");
         a.className = "rav"; a.textContent = String(x.av || "🙂").slice(0, 4); if (/^#[0-9a-fA-F]{6}$/.test(x.ac || "")) a.style.background = x.ac;
-        l.append(a, b, st); return l;
+        const bi = window.__game.badgeIcons(x.bd);
+        l.append(a, b);
+        if (bi) { const r = document.createElement("span"); r.className = "rbd"; r.textContent = bi; l.append(r); }
+        l.append(st);
+        l.setAttribute("data-p", d.id); l.tabIndex = 0; l.setAttribute("role", "button"); l.setAttribute("aria-label", "Pokaż profil gracza " + b.textContent);
+        const open = () => window.__game.showPlayer(x);
+        l.addEventListener("click", open);
+        l.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); open(); } });
+        return l;
       }));
     } catch (e) { rankG.replaceChildren(note(err(e))); }
   };
