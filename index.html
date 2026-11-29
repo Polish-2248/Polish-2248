@@ -279,6 +279,8 @@ body.th-gb { --num: "Press Start 2P", monospace; background: var(--gb-body); }
 .th-gb .over p b { font-size: 1.5rem; }
 .th-gb .toast, .th-gb .float span { font-family: var(--txt); }
 .th-gb .rw, .th-gb .price { font-size: 0.6rem; }
+.th-gb button.stat small { color: var(--gb-lcdfg); }
+.th-gb .rankhead h3 { font-size: .9rem; }
 .th-gb .seg button, .th-gb .tbtn, .th-gb .nav button { font-family: var(--txt); }
 
 .pu.locked { opacity: .6; } .pu.locked .pi, .pu.locked .price { background: var(--muted); }
@@ -315,6 +317,26 @@ body.th-gb { --num: "Press Start 2P", monospace; background: var(--gb-body); }
 .scores li b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #rankseg { width: 100%; } #rankseg button { flex: 1; }
 [hidden] { display: none !important; }
+button.stat { position: relative; text-align: left; align-items: flex-start; cursor: pointer; font-family: var(--txt); padding-right: 26px; }
+button.stat > svg { position: absolute; right: 9px; top: 50%; width: 14px; height: 14px; margin-top: -7px; fill: none; stroke: currentColor; opacity: .45; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+button.stat:focus-visible { outline: 3px solid var(--acc1); outline-offset: 2px; }
+.rankbox { display: flex; flex-direction: column; gap: 10px; }
+.seg.full button { flex: 1; justify-content: center; min-height: 36px; }
+.seg.sub { align-self: stretch; }
+.rankhead { display: flex; align-items: center; gap: 10px; }
+.rankhead > div { flex: 1; min-width: 0; }
+.rankhead h3 { margin: 0 0 2px; font: 800 1rem var(--txt); line-height: 1.3; }
+.rankhead .xbtn svg { stroke-width: 2.2; stroke-linejoin: round; }
+.rankwarn { margin: 0; font-size: .78rem; line-height: 1.45; font-weight: 600; background: var(--panel); border-radius: 12px; padding: 10px 12px; box-shadow: inset 3px 0 0 #e08a00; }
+.scores .who { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.scores .who b { margin: 0; }
+.scores .who small { font-size: .7rem; }
+.scores .you { font: 800 .62rem var(--txt); text-transform: uppercase; letter-spacing: .06em; background: var(--acc1); color: #fff; border-radius: 5px; padding: 2px 6px; flex: none; }
+.scores li.me { background: color-mix(in srgb, var(--acc1) 16%, var(--panel)); }
+.scores li .rav, .scores li strong { flex: none; }
+.rankme { position: sticky; bottom: -8px; display: flex; align-items: center; gap: 10px; background: var(--badge); color: #fff; border-radius: 14px; padding: 12px 14px; font-size: .82rem; font-weight: 600; line-height: 1.4; }
+.rankme span { flex: 1; }
+.rowsub { display: block; margin-top: 3px; font-size: .72rem; font-weight: 500; color: var(--muted); line-height: 1.35; }
 .btn.danger { background: transparent; color: #e5484d; box-shadow: inset 0 0 0 2px #e5484d; }
 .btn.sec { background: var(--panel2); color: var(--fg); }
 
@@ -470,8 +492,8 @@ body.th-gb { --num: "Press Start 2P", monospace; background: var(--gb-body); }
     <button class="avbtn" id="avbtn" type="button" aria-label="Mój profil"><span id="hav">🙂</span></button>
   </header>
   <div class="statsrow">
-    <div class="stat"><small>Wynik</small><b id="score">0</b></div>
-    <div class="stat"><small>Rekord</small><b id="best">0</b></div>
+    <button class="stat" id="statscore" type="button" title="Ranking trwających gier"><small>Wynik</small><b id="score">0</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button class="stat" id="statbest" type="button" title="Ranking rekordów"><small>Rekord</small><b id="best">0</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
   </div>
 
   <div class="previewrow">
@@ -540,7 +562,7 @@ body.th-gb { --num: "Press Start 2P", monospace; background: var(--gb-body); }
         <div class="mgrid">
           <button class="mtile wide" type="button" data-go="challenges"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg></span><span class="mtxt2"><b>Wyzwania</b><small id="msch"></small></span></button>
           <button class="mtile" type="button" data-go="goals"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg></span><b>Cele</b><small id="msgoals"></small></button>
-          <button class="mtile" type="button" data-go="rank"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 01-8 0z"/><path d="M8 6H4v1a3 3 0 003 3M16 6h4v1a3 3 0 01-3 3M12 13v4M8 20h8"/></svg></span><b>Ranking</b><small>Gracze i moje wyniki</small></button>
+          <button class="mtile" type="button" data-go="rank"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 01-8 0z"/><path d="M8 6H4v1a3 3 0 003 3M16 6h4v1a3 3 0 01-3 3M12 13v4M8 20h8"/></svg></span><b>Ranking</b><small>Wyniki, łańcuchy, monety</small></button>
           <button class="mtile" type="button" data-go="themes"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 100 18c1.5 0 2-1 1.5-2s0-2 1.5-2h2a3 3 0 003-3c0-6-4-11-8-11z"/></svg></span><b>Motywy</b><small id="msthemes"></small></button>
           <button class="mtile" type="button" data-go="settings"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></span><b>Ustawienia</b><small id="mssettings"></small></button>
         </div>
@@ -568,7 +590,7 @@ body.th-gb { --num: "Press Start 2P", monospace; background: var(--gb-body); }
         <div class="sh">Odznaki</div>
         <div class="badges" id="mybadges"></div>
         <div class="sh">Ranking</div>
-        <div class="row" id="rankrow" hidden><span>Pokaż mnie w rankingu graczy</span><button class="switch" id="rankswitch" type="button" aria-label="Pokaż mnie w rankingu"><i></i></button></div>
+        <div class="row" id="rankrow" hidden><span>Pokaż mnie w rankingu graczy<small class="rowsub">Inni zalogowani zobaczą Twój nick, awatar, odznaki, wyniki, łańcuchy i liczbę monet.</small></span><button class="switch" id="rankswitch" type="button" aria-label="Pokaż mnie w rankingu"><i></i></button></div>
       </section>
 
       <section class="pane" data-pane="challenges" hidden>
@@ -601,8 +623,15 @@ body.th-gb { --num: "Press Start 2P", monospace; background: var(--gb-body); }
       </section>
 
       <section class="pane" data-pane="rank" hidden>
-        <div class="seg" id="rankseg" role="group" aria-label="Ranking"><button type="button" class="on" data-r="global">Gracze</button><button type="button" data-r="mine">Moje wyniki</button></div>
-        <ul class="scores" id="rankglobal"><li class="empty"><small>Ładuję ranking…</small></li></ul>
+        <div class="seg" id="rankseg" role="group" aria-label="Ranking"><button type="button" class="on" data-r="global">Ranking graczy</button><button type="button" data-r="mine">Moje wyniki</button></div>
+        <div class="rankbox" id="rankbox">
+          <div class="seg full" id="rankmetric" role="group" aria-label="Co porównać"><button type="button" class="on" aria-pressed="true" data-m="score">Wynik</button><button type="button" aria-pressed="false" data-m="chain">Łańcuch</button><button type="button" aria-pressed="false" data-m="coins">Monety</button></div>
+          <div class="seg full sub" id="rankperiod" role="group" aria-label="Rekord czy stan obecny"><button type="button" class="on" aria-pressed="true" data-p="all">Rekordy</button><button type="button" aria-pressed="false" data-p="now">Teraz</button></div>
+          <div class="rankhead"><div><h3 id="ranktitle">Najwyższy wynik w historii</h3><p class="note" id="rankdesc"></p></div><button class="xbtn" id="rankrefresh" type="button" aria-label="Odśwież ranking"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 10-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></div>
+          <p class="rankwarn" id="rankwarn" role="status" hidden></p>
+          <ul class="scores" id="rankglobal" aria-live="polite"><li class="empty"><small>Ładuję ranking…</small></li></ul>
+          <div class="rankme" id="rankme" hidden><span id="rankmetext"></span><button class="chbtn" id="rankjoin" type="button" hidden>Pokaż mnie</button></div>
+        </div>
         <ul class="scores" id="scores" hidden></ul>
       </section>
 
@@ -1040,10 +1069,12 @@ body.th-gb { --num: "Press Start 2P", monospace; background: var(--gb-body); }
     o.score = Math.max(0, Math.round(+sv.score) || 0);
     return o;
   }
+  var freshLocal = false; /* true = na tym urządzeniu nie było jeszcze zapisu tego konta */
   function loadStore() {
-    var d = { coins: 20, done: [], bestTile: 0, longest: 0, merges: 0, best: 0, sound: true, ts: 0, nick: '', inRank: true, saved: null, unl: [], scores: [], owned: ['rainbow'], palette: 'rainbow', mode: null, avatar: '🙂', avColor: '#5b4bd8', avPhoto: false, seen: false, daily: null, ch: null, chRun: null };
+    var d = { coins: 20, maxCoins: 0, done: [], bestTile: 0, longest: 0, merges: 0, best: 0, sound: true, ts: 0, nick: '', inRank: true, saved: null, unl: [], scores: [], owned: ['rainbow'], palette: 'rainbow', mode: null, avatar: '🙂', avColor: '#5b4bd8', avPhoto: false, seen: false, daily: null, ch: null, chRun: null };
     try {
       var raw = storeKey && localStorage.getItem(storeKey), o = null;
+      freshLocal = !raw;
       if (raw) o = JSON.parse(raw);
       /* jednorazowe przejęcie starego wspólnego zapisu (sprzed kont) przez pierwsze konto na tym urządzeniu */
       if (storeKey && isPristine(o)) {
@@ -1054,7 +1085,8 @@ body.th-gb { --num: "Press Start 2P", monospace; background: var(--gb-body); }
       if (o && typeof o === 'object') for (var k in o) if (o[k] !== undefined) d[k] = o[k];
     } catch (e) {}
     ['done', 'unl', 'owned', 'scores'].forEach(function (k) { if (!Array.isArray(d[k])) d[k] = k === 'owned' ? ['rainbow'] : []; });
-    ['coins', 'best', 'bestTile', 'longest', 'merges', 'ts'].forEach(function (k) { if (typeof d[k] !== 'number' || !isFinite(d[k]) || d[k] < 0) d[k] = k === 'coins' ? 20 : 0; });
+    ['coins', 'maxCoins', 'best', 'bestTile', 'longest', 'merges', 'ts'].forEach(function (k) { if (typeof d[k] !== 'number' || !isFinite(d[k]) || d[k] < 0) d[k] = k === 'coins' ? 20 : 0; });
+    d.maxCoins = Math.max(d.maxCoins, d.coins);
     d.daily = sanitizeDaily(d.daily);
     d.ch = sanitizeCh(d.ch); d.chRun = sanitizeRun(d.chRun);
     /* punkty z trwającej gry liczą się do rekordu, nawet gdyby plansza nie dała się wczytać */
@@ -1062,7 +1094,7 @@ body.th-gb { --num: "Press Start 2P", monospace; background: var(--gb-body); }
     d.ver = DATA_VER;
     return d;
   }
-  function save() { if (!window.__noStamp) S.ts = Date.now(); if (storeKey) { try { localStorage.setItem(storeKey, JSON.stringify(S)); } catch (e) {} } if (window.__cloudPush) window.__cloudPush(S); }
+  function save() { if (!window.__noStamp) S.ts = Math.max(Date.now(), (S.ts || 0) + 1); /* rekord monet tylko rośnie */ S.maxCoins = Math.max(S.maxCoins || 0, S.coins || 0); if (storeKey) { try { localStorage.setItem(storeKey, JSON.stringify(S)); } catch (e) {} } if (window.__cloudPush) window.__cloudPush(S); }
 
   /* ---------- dźwięk ---------- */
   var AC = null, master = null;
@@ -1752,7 +1784,8 @@ body.th-gb { --num: "Press Start 2P", monospace; background: var(--gb-body); }
   function renderStats() {
     nowEl.innerHTML = chipH(fmtS(score), 'Wynik') + chipH(gameLongest || '–', 'Najdłuższy łańcuch w tej grze') + chipH(moves, 'Ruchy');
     statsLineEl.innerHTML = chipH(fmtS(S.best), 'Najwyższy wynik') + chipH(S.bestTile ? fmtT(S.bestTile) : '–', 'Najlepszy kafelek') +
-      chipH(S.longest || '–', 'Rekordowy łańcuch (cała historia)') + chipH(S.merges, 'Połączeń łącznie');
+      chipH(S.longest || '–', 'Najdłuższy łańcuch') + chipH(S.merges, 'Połączeń łącznie') +
+      chipH(fmtS(Math.max(S.maxCoins || 0, S.coins)), 'Rekord monet') + chipH(fmtS(S.coins), 'Monety teraz');
     toolsEl.innerHTML = ['undo', 'hammer', 'shuffle'].map(function (id) {
       var ok = !isLocked(id), p = Math.min(100, score / UNLOCK[id] * 100);
       return '<li class="' + (ok ? 'ok' : '') + '"><span>' + TNAME[id] + '</span><small>' + (ok ? 'Odblokowane ✓ · ' + cost(id) + ' monet' : '🔒 ' + fmtS(score) + ' / ' + UNLOCK[id] + ' pkt w tej grze') + '</small>' + (ok ? '' : '<div class="bar"><i style="width:' + p + '%"></i></div>') + '</li>';
@@ -2289,7 +2322,7 @@ body.th-gb { --num: "Press Start 2P", monospace; background: var(--gb-body); }
     if (t === 'home') renderHome();
     if (t === 'challenges') renderChallenges();
     if (t === 'profile') renderProfile();
-    if (t === 'rank' && !keepRank && !$('rankglobal').hidden && window.__cloudRank) window.__cloudRank();
+    if (t === 'rank' && !keepRank && !$('rankbox').hidden && window.__cloudRank) window.__cloudRank();
     Array.prototype.forEach.call(sheetEl.querySelectorAll('[data-pane]'), function (p) { p.hidden = p.getAttribute('data-pane') !== t; });
     sheetEl.querySelector('.sheetbody').scrollTop = 0;
   }
@@ -2301,7 +2334,14 @@ body.th-gb { --num: "Press Start 2P", monospace; background: var(--gb-body); }
     $('plname').textContent = String(x.name || 'Gracz').slice(0, 20);
     var rk = RANKS[0][1]; RANKS.forEach(function (r) { if (best >= r[0]) rk = r[1]; });
     $('plrank').textContent = rk;
-    $('plstats').innerHTML = chipH(fmtS(best), 'Najwyższy wynik') + (bt ? chipH(fmtT(bt), 'Najlepszy kafelek') : '');
+    function val(k) { return Math.max(0, Math.floor(Number(x[k]) || 0)); }
+    var ph = chipH(fmtS(best), 'Najwyższy wynik') + (bt ? chipH(fmtT(bt), 'Najlepszy kafelek') : '');
+    if (val('longest')) ph += chipH(val('longest'), 'Najdłuższy łańcuch');
+    if (typeof x.maxCoins === 'number') ph += chipH(fmtS(val('maxCoins')), 'Rekord monet');
+    if (typeof x.coins === 'number') ph += chipH(fmtS(val('coins')), 'Monety teraz');
+    if (val('cur')) ph += chipH(fmtS(val('cur')), 'Wynik w trwającej grze');
+    if (val('curChain')) ph += chipH(val('curChain'), 'Łańcuch w trwającej grze');
+    $('plstats').innerHTML = ph;
     $('plbcount').textContent = '(' + ids.length + ' z ' + BADGES.length + ')';
     renderBadgesInto($('plbadges'), ids);
     sheetEl.hidden = false; clearHint();
@@ -2325,9 +2365,34 @@ body.th-gb { --num: "Press Start 2P", monospace; background: var(--gb-body); }
     var b = e.target.closest ? e.target.closest('button') : null; if (!b) return;
     var g = b.getAttribute('data-r') === 'global';
     Array.prototype.forEach.call(rankSeg.children, function (x) { x.classList.toggle('on', x === b); });
-    $('rankglobal').hidden = !g; scoresEl.hidden = g;
+    $('rankbox').hidden = !g; scoresEl.hidden = g;
     if (g && window.__cloudRank) window.__cloudRank();
   });
+  var rankCat = { m: 'score', p: 'all' };
+  function setRankCat(m, p) {
+    rankCat.m = m; rankCat.p = p;
+    [['rankmetric', 'data-m', m], ['rankperiod', 'data-p', p]].forEach(function (d) {
+      Array.prototype.forEach.call($(d[0]).children, function (x) { var on = x.getAttribute(d[1]) === d[2]; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); });
+    });
+  }
+  ['rankmetric', 'rankperiod'].forEach(function (id) {
+    $(id).addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('button') : null; if (!b) return;
+      setRankCat(b.getAttribute('data-m') || rankCat.m, b.getAttribute('data-p') || rankCat.p);
+      if (window.__cloudRank) window.__cloudRank();
+    });
+  });
+  $('rankrefresh').addEventListener('click', function () { if (window.__cloudRank) window.__cloudRank(true); });
+  $('rankjoin').addEventListener('click', function () { S.inRank = true; save(); syncRankUI(); if (window.__cloudRank) window.__cloudRank(); });
+  /* skrót z głównego ekranu: otwiera ranking graczy od razu we właściwej kategorii */
+  function openRank(m, p) {
+    setRankCat(m, p);
+    Array.prototype.forEach.call(rankSeg.children, function (x) { x.classList.toggle('on', x.getAttribute('data-r') === 'global'); });
+    $('rankbox').hidden = false; scoresEl.hidden = true;
+    openSheet('rank');
+  }
+  $('statscore').addEventListener('click', function () { openRank('score', 'now'); });
+  $('statbest').addEventListener('click', function () { openRank('score', 'all'); });
   var nickEl = $('nick'), rankSw = $('rankswitch');
   function syncRankUI() { nickEl.value = S.nick || ''; rankSw.classList.toggle('off', S.inRank === false); rankSw.setAttribute('aria-pressed', String(S.inRank !== false)); }
   nickEl.addEventListener('input', function () { S.nick = nickEl.value.trim().slice(0, 20); save(); });
@@ -2411,7 +2476,7 @@ body.th-gb { --num: "Press Start 2P", monospace; background: var(--gb-body); }
     setTimeout(function () { location.reload(); }, 250);
   }
   $('updbtn').addEventListener('click', function () { $('updbtn').disabled = true; doUpdate(); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !sheetEl.hidden) { if (curTab === 'home') closeSheet(); else showTab('home'); } });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !sheetEl.hidden) { if (curTab === 'home') closeSheet(); else if (curTab === 'player') showTab('rank', true); else showTab('home'); } });
   showTab('home');
 
   /* ---------- start ---------- */
@@ -2470,12 +2535,24 @@ body.th-gb { --num: "Press Start 2P", monospace; background: var(--gb-body); }
     state: function () { return S; },
     setUid: function (uid) { storeKey = uid ? 'g2248:' + uid : null; },
     badgeIds: function () { return chBadgeIds(); },
+    /* podnosi rekordy do wartości znanych w chmurze; nigdy ich nie obniża */
+    raiseRecords: function (r) {
+      var changed = false;
+      ['best', 'bestTile', 'longest', 'merges', 'maxCoins'].forEach(function (k) { if (nonNeg(r[k]) > (S[k] || 0)) { S[k] = r[k]; changed = true; } });
+      if (!changed) return;
+      fit(bestEl, fmtS(S.best)); renderStats();
+      window.__noStamp = true; save(); window.__noStamp = false;
+    },
+    rankCategory: function () { return rankCat.m + '-' + rankCat.p; },
     badgeIcons: function (ids) { return cleanBadges(ids).map(function (b) { return badgeDef(b).ico; }).join(''); },
     showPlayer: showPlayer,
     setGoogle: function (photo) { gPhoto = photo || null; renderProfile(); },
     merge: function (c) {
       if (!c) return;
-      var newer = (c.ts || 0) > (S.ts || 0);
+      /* na świeżym urządzeniu zapis z chmury ma pierwszeństwo, nawet jeśli gracz zdążył już coś kliknąć */
+      var newer = freshLocal || (c.ts || 0) > (S.ts || 0);
+      freshLocal = false;
+      S.maxCoins = Math.max(S.maxCoins || 0, c.maxCoins || 0, c.coins || 0, S.coins || 0);
       ['best', 'bestTile', 'longest', 'merges'].forEach(function (k) { S[k] = Math.max(S[k] || 0, c[k] || 0); });
       function uni(a, b) { var o = (a || []).slice(); (b || []).forEach(function (x) { if (o.indexOf(x) < 0) o.push(x); }); return o; }
       S.seen = S.seen || !!c.seen;
@@ -2534,69 +2611,181 @@ try {
   const tmo = (p, ms) => Promise.race([p, new Promise((_, r) => setTimeout(() => r(new Error("timeout")), ms))]);
   const $ = (id) => document.getElementById(id);
   const acct = $("acct"), msg = $("cloudmsg"), btn = $("cloudbtn"), nm = $("acname"), rankG = $("rankglobal");
-  let user = null, timer = 0, busy = false, lastRank = "", legacyRank = false;
+  /* synced = udało się pobrać i scalić zapis z chmury. Dopóki to nie nastąpi, NIC do chmury nie zapisujemy,
+     żeby pusty albo stary zapis z tego urządzenia nie nadpisał postępu i rekordów. */
+  let user = null, timer = 0, busy = false, synced = false, syncing = null, queue = Promise.resolve(), rankTier = 0, rankSeq = 0;
   acct.hidden = false; btn.hidden = false;
-  const shownName = () => ((window.__game.state().nick || (user.displayName || "Gracz").split(" ")[0]) + "").slice(0, 20);
   const err = (e) => e.message === "timeout" ? "Brak odpowiedzi z Firestore. Sprawdź bazę, reguły i blokery reklam." : "Błąd: " + (e.code || e.message);
-  async function push() {
-    if (!user || !window.__game) return;
-    try {
-      const S = window.__game.state();
-      await tmo(F.setDoc(F.doc(db, "users", user.uid), { json: JSON.stringify(S), ts: S.ts || Date.now() }), 12000);
-      const bd = window.__game.badgeIds();
-      const key = S.inRank === false ? "off" : shownName() + "|" + S.best + "|" + (S.avatar || "") + (S.avColor || "") + "|" + (S.bestTile || 0) + "|" + bd.join(",");
-      if (key !== lastRank) {
-        const lr = F.doc(db, "leaderboard", user.uid);
-        if (S.inRank === false) await tmo(F.deleteDoc(lr), 12000);
-        else if (S.best > 0) {
-          const base = { name: shownName(), best: S.best, av: S.avatar || "", ac: S.avColor || "", ts: Date.now() };
-          try { await tmo(F.setDoc(lr, legacyRank ? base : { ...base, bt: S.bestTile || 0, bd }), 12000); }
-          catch (e) {
-            /* jeśli reguły bazy nie dopuszczają nowych pól (bt, bd), zapisujemy starsze pola, żeby ranking dalej działał */
-            if (e && e.code === "permission-denied" && !legacyRank) { legacyRank = true; await tmo(F.setDoc(lr, base), 12000); } else throw e;
-          }
-        }
-        lastRank = key;
+  const num = (v) => (typeof v === "number" && isFinite(v) && v > 0 ? Math.floor(v) : 0);
+  const top = (...v) => Math.max(0, ...v.map(num));
+
+  /* Zapis postępu konta. Rekordy: zawsze większa z wartości (urządzenie / chmura / ranking).
+     Pozostałe dane (plansza, monety, wygląd): z nowszego zapisu, więc stare urządzenie nie cofa nowszej gry. */
+  async function saveUser(uid) {
+    const ref = F.doc(db, "users", uid), lr = F.doc(db, "leaderboard", uid);
+    let out = null;
+    await F.runTransaction(db, async (tx) => {
+      const snap = await tx.get(ref), pub = await tx.get(lr);
+      const local = JSON.parse(JSON.stringify(window.__game.state()));
+      const cloud = snap.exists() ? JSON.parse(snap.data().json) : {};
+      const rank = pub.exists() ? pub.data() : {};
+      const stale = (cloud.ts || 0) > (local.ts || 0);
+      const state = { ...(stale ? cloud : local) };
+      state.best = top(local.best, cloud.best, rank.best);
+      state.bestTile = top(local.bestTile, cloud.bestTile, rank.bt);
+      state.longest = top(local.longest, cloud.longest, rank.longest);
+      state.merges = top(local.merges, cloud.merges);
+      state.maxCoins = top(local.maxCoins, local.coins, cloud.maxCoins, cloud.coins, rank.maxCoins);
+      tx.set(ref, { json: JSON.stringify(state), ts: state.ts || Date.now() });
+      out = state;
+    });
+    window.__game.raiseRecords(out);
+    return out;
+  }
+
+  /* Wpis w rankingu. tier 0 = wszystkie kategorie; 1 i 2 = starsze zestawy pól (gdy reguły bazy nie są jeszcze zaktualizowane). */
+  function entryFor(S, old, tier) {
+    const name = ((S.nick || (user.displayName || "Gracz").split(" ")[0]) + "").slice(0, 20);
+    const e = { name, best: top(S.best, old.best), av: S.avatar || "", ac: S.avColor || "" };
+    if (tier >= 2) return e;
+    const have = window.__game.badgeIds().concat(Array.isArray(old.bd) ? old.bd : []);
+    e.bt = top(S.bestTile, old.bt);
+    e.bd = ["s1", "s2", "s3", "s4", "all"].filter((id) => have.includes(id));
+    if (tier >= 1) return e;
+    e.longest = top(S.longest, old.longest);
+    e.maxCoins = top(S.maxCoins, S.coins, old.maxCoins);
+    e.coins = num(S.coins);
+    /* wartości z trwającej gry; po jej zakończeniu pól nie ma w ogóle, więc gracz wypada z tych dwóch rankingów */
+    const g = S.saved;
+    if (g && num(g.score)) { e.cur = num(g.score); if (num(g.gl) >= 2) e.curChain = num(g.gl); }
+    return e;
+  }
+  const same = (a, b) => { const k = Object.keys(a); return k.length === Object.keys(b).filter((x) => x !== "ts").length && k.every((x) => JSON.stringify(a[x]) === JSON.stringify(b[x])); };
+  async function saveRank(uid, S) {
+    const lr = F.doc(db, "leaderboard", uid);
+    if (S.inRank === false) { await F.deleteDoc(lr); return; }
+    for (;;) {
+      const tier = rankTier;
+      try {
+        await F.runTransaction(db, async (tx) => {
+          const snap = await tx.get(lr), old = snap.exists() ? snap.data() : {};
+          const e = entryFor(S, old, tier);
+          if (!e.best || (snap.exists() && same(e, old))) return;
+          tx.set(lr, { ...e, ts: Date.now() });
+        });
+        return;
+      } catch (x) {
+        if (x && x.code === "permission-denied" && tier < 2) { rankTier = tier + 1; continue; }
+        throw x;
       }
+    }
+  }
+
+  async function doPush() {
+    if (!user || !window.__game || !synced) return;
+    const uid = user.uid;
+    try {
+      await tmo((async () => { const S = await saveUser(uid); await saveRank(uid, S); })(), 12000);
       msg.textContent = "Zsynchronizowano ✓";
     } catch (e) { msg.textContent = err(e) + " (zapis lokalny działa)"; }
   }
-  window.__cloudPush = () => { if (!user) return; clearTimeout(timer); timer = setTimeout(push, 1500); };
-  document.addEventListener("visibilitychange", () => { if (document.hidden && user) { clearTimeout(timer); push(); } });
-  const li = (cls, node) => { const l = document.createElement("li"); if (cls) l.className = cls; l.append(node); return l; };
-  const note = (t) => { const s = document.createElement("small"); s.textContent = t; return li("empty", s); };
-  window.__cloudRank = async function () {
-    rankG.replaceChildren(note(user ? "Ładuję ranking…" : "Zaloguj się kontem Google (zakładka Profil), aby zobaczyć ranking graczy."));
-    if (!user) return;
-    try {
-      const snap = await tmo(F.getDocs(F.query(F.collection(db, "leaderboard"), F.orderBy("best", "desc"), F.limit(20))), 12000);
-      if (snap.empty) { rankG.replaceChildren(note("Ranking jest jeszcze pusty. Zagraj i zdobądź pierwsze miejsce!")); return; }
-      rankG.replaceChildren(...snap.docs.map((d) => {
-        const x = d.data(), l = document.createElement("li"), b = document.createElement("b"), st = document.createElement("strong"), a = document.createElement("span");
-        if (d.id === user.uid) l.className = "me";
-        b.textContent = String(x.name || "Gracz").slice(0, 20); st.textContent = Number(x.best).toLocaleString("pl-PL");
-        a.className = "rav"; a.textContent = String(x.av || "🙂").slice(0, 4); if (/^#[0-9a-fA-F]{6}$/.test(x.ac || "")) a.style.background = x.ac;
-        const bi = window.__game.badgeIcons(x.bd);
-        l.append(a, b);
-        if (bi) { const r = document.createElement("span"); r.className = "rbd"; r.textContent = bi; l.append(r); }
-        l.append(st);
-        l.setAttribute("data-p", d.id); l.tabIndex = 0; l.setAttribute("role", "button"); l.setAttribute("aria-label", "Pokaż profil gracza " + b.textContent);
-        const open = () => window.__game.showPlayer(x);
-        l.addEventListener("click", open);
-        l.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); open(); } });
-        return l;
-      }));
-    } catch (e) { rankG.replaceChildren(note(err(e))); }
-  };
-  async function sync() {
-    try {
-      msg.textContent = "Synchronizuję…";
-      const snap = await tmo(F.getDoc(F.doc(db, "users", user.uid)), 12000);
-      if (snap.exists()) window.__game.merge(JSON.parse(snap.data().json));
-      await push();
-      if (!$("rankglobal").hidden && !document.querySelector('[data-pane="rank"]').hidden) window.__cloudRank();
-    } catch (e) { msg.textContent = err(e); }
+  /* zapisy idą po kolei, nigdy równolegle */
+  const push = () => (queue = queue.then(doPush, doPush));
+  function sync() {
+    if (!user) return Promise.resolve();
+    if (synced) return push();
+    if (syncing) return syncing;
+    const uid = user.uid;
+    return (syncing = (async () => {
+      try {
+        msg.textContent = "Synchronizuję…";
+        const snap = await tmo(F.getDoc(F.doc(db, "users", uid)), 12000);
+        if (snap.exists()) window.__game.merge(JSON.parse(snap.data().json));
+        synced = true;
+        await push();
+      } catch (e) { msg.textContent = err(e) + " (zapis lokalny działa)"; }
+      finally { syncing = null; }
+    })());
   }
+  const flush = () => { clearTimeout(timer); return sync(); };
+  window.__cloudPush = () => { if (!user) return; clearTimeout(timer); timer = setTimeout(sync, 1500); };
+  document.addEventListener("visibilitychange", () => { if (user) flush(); });
+  window.addEventListener("online", () => { if (user) flush(); });
+
+  /* ---------- rankingi ---------- */
+  const RANKS6 = {
+    "score-all": { f: "best", title: "Najwyższy wynik w historii", desc: "Rekord punktów każdego gracza.", empty: "Ten ranking jest jeszcze pusty. Zagraj i zajmij pierwsze miejsce!" },
+    "score-now": { f: "cur", live: true, title: "Aktualny wynik w trwającej rozgrywce", desc: "Tylko gry, które jeszcze się nie skończyły.", empty: "Nikt nie ma teraz trwającej gry z punktami." },
+    "chain-all": { f: "longest", title: "Najdłuższy łańcuch w historii", desc: "Liczba kafelków w najdłuższym łańcuchu.", empty: "Nie ma jeszcze żadnego rekordu łańcucha." },
+    "chain-now": { f: "curChain", live: true, title: "Najdłuższy łańcuch w aktualnej rozgrywce", desc: "Tylko gry, które jeszcze się nie skończyły.", empty: "Nikt nie ma teraz łańcucha w trwającej grze." },
+    "coins-all": { f: "maxCoins", title: "Największa liczba posiadanych monet", desc: "Najwięcej monet naraz. Wydawanie ich nie obniża rekordu.", empty: "Nie ma jeszcze żadnego rekordu monet." },
+    "coins-now": { f: "coins", zero: true, title: "Aktualna liczba posiadanych monet", desc: "Stan portfela przy ostatniej synchronizacji.", empty: "Ten ranking jest jeszcze pusty." }
+  };
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
+  const note = (t) => { const l = el("li", "empty"); l.append(el("small", "", t)); return l; };
+  const fmt = (v) => Number(v).toLocaleString("pl-PL");
+  const ago = (ts) => {
+    const m = Math.floor((Date.now() - ts) / 60000);
+    if (!(ts > 0)) return "";
+    if (m < 2) return "przed chwilą";
+    if (m < 60) return m + " min temu";
+    if (m < 1440) return Math.floor(m / 60) + " godz. temu";
+    const d = Math.floor(m / 1440); return d === 1 ? "wczoraj" : d + " dni temu";
+  };
+  function row(d, c, mine) {
+    const x = d.data(), l = el("li", mine ? "me" : ""), av = el("span", "rav", String(x.av || "🙂").slice(0, 4)), who = el("span", "who"), name = String(x.name || "Gracz").slice(0, 20);
+    if (/^#[0-9a-fA-F]{6}$/.test(x.ac || "")) av.style.background = x.ac;
+    who.append(el("b", "", name));
+    if (c.live && ago(x.ts)) who.append(el("small", "", "Aktualizacja: " + ago(x.ts)));
+    l.append(av, who);
+    if (mine) l.append(el("span", "you", "Ty"));
+    const bi = window.__game.badgeIcons(x.bd);
+    if (bi) l.append(el("span", "rbd", bi));
+    l.append(el("strong", "", fmt(num(x[c.f]))));
+    l.setAttribute("data-p", d.id); l.tabIndex = 0; l.setAttribute("role", "button");
+    l.setAttribute("aria-label", (mine ? "Twój wynik: " : "") + name + ", " + fmt(num(x[c.f])) + ". Pokaż profil gracza");
+    const open = () => window.__game.showPlayer(x);
+    l.addEventListener("click", open);
+    l.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); open(); } });
+    return l;
+  }
+  const meBox = (text, join) => { $("rankme").hidden = !text; $("rankmetext").textContent = text || ""; $("rankjoin").hidden = !join; };
+  window.__cloudRank = async function (retry) {
+    const seq = ++rankSeq, c = RANKS6[window.__game.rankCategory()], warn = $("rankwarn");
+    $("ranktitle").textContent = c.title; $("rankdesc").textContent = c.desc;
+    warn.hidden = true; meBox("");
+    rankG.replaceChildren(note(user ? "Ładuję ranking…" : "Zaloguj się kontem Google, aby zobaczyć ranking graczy."));
+    if (!user) return;
+    const uid = user.uid;
+    if (retry) rankTier = 0;
+    try {
+      /* najpierw wysyłamy własne najnowsze dane, żeby ranking nie pokazywał starego stanu */
+      await Promise.race([flush(), new Promise((r) => setTimeout(r, 5000))]);
+      if (seq !== rankSeq) return;
+      const col = F.collection(db, "leaderboard"), positive = c.zero ? [] : [F.where(c.f, ">", 0)];
+      const snap = await tmo(F.getDocs(F.query(col, ...positive, F.orderBy(c.f, "desc"), F.limit(20))), 12000);
+      if (seq !== rankSeq) return;
+      rankG.replaceChildren(...(snap.empty ? [note(c.empty)] : snap.docs.map((d) => row(d, c, d.id === uid))));
+      if (rankTier > 0) { warn.textContent = "Baza przyjmuje na razie tylko stare dane, więc nowe rankingi nie są aktualizowane. Trzeba wgrać nowe reguły Firestore (plik firestore.rules)."; warn.hidden = false; }
+      else if (!synced) { warn.textContent = "Nie udało się zsynchronizować Twoich danych. Sprawdź internet i odśwież ranking."; warn.hidden = false; }
+      if (snap.docs.some((d) => d.id === uid)) return;
+      const S = window.__game.state();
+      if (S.inRank === false) { meBox("Nie pokazujesz się w rankingu.", true); return; }
+      const mine = await tmo(F.getDoc(F.doc(db, "leaderboard", uid)), 12000);
+      if (seq !== rankSeq) return;
+      const v = mine.exists() ? mine.data()[c.f] : undefined;
+      if (typeof v !== "number" || (!c.zero && !(v > 0))) {
+        meBox(c.live ? (S.saved && S.saved.score > 0 ? "Twojej trwającej gry nie ma jeszcze w tym rankingu." : "Nie masz teraz trwającej gry z punktami. Zrób ruch, aby dołączyć.") : "Nie masz jeszcze wyniku w tej kategorii.");
+        return;
+      }
+      let place = "";
+      try {
+        const n = await tmo(F.getCountFromServer(F.query(col, F.where(c.f, ">", v))), 8000);
+        place = "Twoje miejsce: " + Math.max(21, n.data().count + 1) + " · ";
+      } catch (e) {}
+      if (seq === rankSeq) meBox(place + "Twoja wartość: " + fmt(v));
+    } catch (e) { if (seq === rankSeq) rankG.replaceChildren(note(err(e))); }
+  };
   const HK = "g2248-uid";
   const hint = { get: () => { try { return localStorage.getItem(HK) || ""; } catch (e) { return ""; } }, set: (v) => { try { v ? localStorage.setItem(HK, v) : localStorage.removeItem(HK); return true; } catch (e) { return false; } } };
   window.__login = async () => {
@@ -2614,7 +2803,7 @@ try {
   };
   A.onAuthStateChanged(auth, (u) => {
     $("gate").setAttribute("data-boot", "");
-    user = u; lastRank = "";
+    user = u; synced = false; syncing = null; rankTier = 0;
     if (u) {
       /* inne konto niż poprzednio: przeładuj, żeby wczytać zapis tego konta (nigdy nie łączymy danych różnych kont) */
       if (hint.get() !== u.uid && hint.set(u.uid) && hint.get() === u.uid) { window.__gate("loading", "Wczytuję Twoje konto…"); location.reload(); return; }
@@ -2636,7 +2825,7 @@ try {
     busy = true; btn.disabled = true;
     try {
       clearTimeout(timer);
-      await Promise.race([push(), new Promise((r) => setTimeout(r, 4000))]);
+      await Promise.race([flush(), new Promise((r) => setTimeout(r, 4000))]);
       hint.set("");
       await A.signOut(auth);
     } catch (e) {}
